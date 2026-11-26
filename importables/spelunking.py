@@ -1,4 +1,4 @@
-def int_miner(cavelist: list, spelunking: int, printit: bool = True) -> None | int:
+def int_miner(cavelist: list[int], spelunking: int, printit: bool = True) -> None | int:
     """Search through a list and return an int.
 
     Args:
@@ -90,7 +90,7 @@ def is_valid_int(ghosttext: str = "Enter an integer: ") -> int:
 def bubbler(bubbles: list[int]) -> list[int]:
     swapplepop: bool = True
     while swapplepop:
-        swapplepop: bool = False
+        swapplepop = False
         for i in range(len(bubbles) - 1):
             left: int = bubbles[i]
             right: int = bubbles[i + 1]
@@ -118,7 +118,7 @@ def findmin(numbers: list[int]) -> bool:
         print(
             f"trialva1lue < currentvalue : {trialvalue} < {currentvalue} : {trialvalue < currentvalue}"
         )
-        currentvalue = trialvalue if trialvalue < currentvalue else currentvalue
+        currentvalue = trialvalue if trialvalue < currentvalue else currentvalue  # noqa
 
     print(f"The minimum value is {currentvalue}")
     return True
@@ -132,7 +132,7 @@ def findmax(numbers: list[int]) -> bool:
         print(
             f"trialva1lue > currentvalue : {trialvalue} > {currentvalue} : {trialvalue > currentvalue}"
         )
-        currentvalue = trialvalue if trialvalue > currentvalue else currentvalue
+        currentvalue = trialvalue if trialvalue > currentvalue else currentvalue  # noqa
 
     print(f"The maximum value is {currentvalue}")
     return True
@@ -146,7 +146,7 @@ def returnmin(numbers: list[int]) -> int:
         # print(
         #     f"trialva1lue < currentvalue : {trialvalue} < {currentvalue} : {trialvalue < currentvalue}"
         # )
-        currentvalue = trialvalue if trialvalue < currentvalue else currentvalue
+        currentvalue = trialvalue if trialvalue < currentvalue else currentvalue  # noqa
 
     # print(f"The minimum value is {currentvalue}")
     return currentvalue
@@ -160,7 +160,7 @@ def returnmax(numbers: list[int]) -> int:
         # print(
         #     f"trialva1lue > currentvalue : {trialvalue} > {currentvalue} : {trialvalue > currentvalue}"
         # )
-        currentvalue = trialvalue if trialvalue > currentvalue else currentvalue
+        currentvalue = trialvalue if trialvalue > currentvalue else currentvalue  # noqa
 
     # print(f"The maximum value is {currentvalue}")
     return currentvalue
