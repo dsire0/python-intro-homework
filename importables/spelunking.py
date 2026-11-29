@@ -1,3 +1,7 @@
+import os
+from pathlib import Path
+
+
 def int_miner(cavelist: list[int], spelunking: int, printit: bool = True) -> None | int:
     """Search through a list and return an int.
 
@@ -164,3 +168,28 @@ def returnmax(numbers: list[int]) -> int:
 
     # print(f"The maximum value is {currentvalue}")
     return currentvalue
+
+
+def generate_local_paths():
+    print(os.getcwd())
+    print(Path.cwd())
+    print(Path.resolve(Path.cwd()))
+
+
+# region lisdict
+
+
+# 'raw_rows' to converted 'typed_rows'
+# Convert the amount field to float for each row.
+def lod_change_type(
+    raw_rows: list[dict[str, str | float]], set_type: type
+) -> list[dict[str, str | float]]:
+    # region
+    typed_rows: list[dict[str, str | float]] = raw_rows.copy()
+    for row in typed_rows:
+        row["amount"] = set_type(row["amount"])
+    # return the shallow copy
+    return typed_rows  # pass this to food_filter
+
+
+# endregion lisdict
