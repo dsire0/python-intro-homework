@@ -103,15 +103,9 @@ def open_csv_dictreader_example() -> None:
 def open_csv_dictwriter_example() -> (
     None
 ):  # Probably not a good idea to mixup types I think. Just looking at the typehints makes me cringe
-    rows: list[
-        dict[str, str | int]
-        | dict[str, str | float | bool]
-        | dict[str, int | bool | str]
-    ] = [
+    rows: list[dict[str, str | int]] = [
         {"Name": "Jazmine", "Age": 30, "City": "New York"},
         {"Name": "Luis", "Age": 35, "City": "Chicago"},
-        {"Name": "bloz", "Age": 662.7, "City": True},
-        {"Name": 32, "Age": True, "City": "Chicago"},
     ]
 
     with open(example_csv, "w", newline="") as file:

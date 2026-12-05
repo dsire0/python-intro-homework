@@ -15,11 +15,27 @@ from importables.spelunking import is_valid_int as vlad
 def main():
     top: int = vlad(ghosttext="Enter the numerator: ")
     bot: int = vlad(ghosttext="Enter the denominator: ")
+
+    # AI Agent provided examples for assert since docs were shart.
+    assert isinstance(top, int), f"Expected int for top, got {type(top).__name__}"
+    assert isinstance(bot, int), f"Expected int for bot, got {type(bot).__name__}"
+
     try:
         print(f"{top} / {bot} = {top / bot}")
     except ZeroDivisionError as e:
         print(f"You Can't Do '{top} / {bot}': {e}")
 
 
-if __name__ == "__main__":
-    main()
+# AI Agent provided examples for assert since docs were shart.
+def divide(top: int, bot: int) -> float:
+    return top / bot
+
+
+assert divide(10, 4) == 2.5, "10 divided by 4 should be 2.5"
+assert divide(10, 2) == 5.0, "10 divided by 2 should be 5.0"
+assert divide(-8, 4) == -2.0, "Negative numerator should give negative result"
+assert divide(0, 5) == 0.0, "0 divided by anything non-zero should be 0.0"
+
+
+# if __name__ == "__main__":
+#     main()
