@@ -2,7 +2,6 @@ import csv
 import logging
 import os
 from pathlib import Path
-from typing import Any
 
 from importables import spelunking as sp
 
@@ -159,9 +158,18 @@ def main() -> None:
     rows_skipped: int = len(skipped_rows)
     rows_attempted: int = rows_parsed + rows_skipped
 
+    print("=== CRV Report ===")
     print(f"Rows attempted: {rows_attempted:>3}")
     print(f"Rows parsed:    {rows_parsed:>3}")
     print(f"Rows skipped:   {rows_skipped:>3}")
+
+    print("\nSkipped rows:")
+    for msg in skipped_rows:
+        print(f"    {msg}")
+
+    print("\nClean data:")
+    for row in clean_rows:
+        print(f"    {row['name']:<5} | {row['category']:<10} | ${row['amount']:<5.2f}")
 
 
 if __name__ == "__main__":
