@@ -158,7 +158,7 @@ def main() -> None:
     rows_skipped: int = len(skipped_rows)
     rows_attempted: int = rows_parsed + rows_skipped
 
-    print("=== CRV Report ===")
+    print("=== CSV Report ===")
     print(f"Rows attempted: {rows_attempted:>3}")
     print(f"Rows parsed:    {rows_parsed:>3}")
     print(f"Rows skipped:   {rows_skipped:>3}")
