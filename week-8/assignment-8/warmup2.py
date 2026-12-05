@@ -37,5 +37,5 @@ assert divide(-8, 4) == -2.0, "Negative numerator should give negative result"
 assert divide(0, 5) == 0.0, "0 divided by anything non-zero should be 0.0"
 
 
-# if __name__ == "__main__":
-#     main()
+if __name__ == "__main__":
+    main()
