@@ -84,43 +84,73 @@ def stringput_to_path(stringput: str) -> str:
 # Wrap the file opening in try/except FileNotFoundError
 def path_lib_to_raw_rows(
     path_lib: str | Path,
-) -> tuple[list[dict[str, str | float]], list[str]] | None:  # path_to_open
-    try:
-        with open(file=path_lib, mode="r", encoding="utf-8") as file:
-            reader: csv.DictReader[str] = csv.DictReader(file)
-            clean_rows: list[dict[str, str | float]] = []
-            skipped_rows: list[str] = []
+) -> tuple[list[dict[str, str | float]], list[str]]:  # path_to_open
+    """
+    ugh
+    ```python
 
-            for index, row in enumerate(reader, start=1):
-                if None in row:
-                    skipped_rows.append(f"Row {index}: extra column detected — skipped")
-                    continue
-                try:
-                    clean_row: dict[str, str | float] = {
-                        "name": row["name"],
-                        "category": row["category"],
-                        "amount": float(row["amount"]),
-                    }
-                    clean_rows.append(clean_row)
-                    # print(f"writing row {row}")
-                except KeyError as e:
-                    skipped_rows.append(f"Row {index}: KeyError — missing column {e}")
-                except ValueError:
-                    skipped_rows.append(
-                        f"Row {index}: ValueError — could not convert '{row['amount']}' to float"
-                    )
-            return clean_rows, skipped_rows
+    Args:
+        path_lib (str | Path): _description_
 
-            # if row["amount"]
-            # Take what is read and return to another function that creates a list of dicts or directly here with a list comprehension
-            # finally:
-            # print(result)
+    Returns:
+        tuple[list[dict[str, str | float]], list[str]]:
+    ```
+    Note:
+    #### typehint == tuple[list[dict[str, str | float]], list[str]] | None:
+    ### The f***!? Why ' | None'?
 
-    except FileNotFoundError as e:
-        print(f"An error occurred: {e}")
-    except TypeError as e:
-        print(f"An error occurred: {e}")
-    return None
+    Apparently when no return is specified, the function implicitly returns 'None'.
+    I dislike seeing | None in my typehint; it drives me up a fracking wall. I don't want 'None' to be an option.
+    So it has to be raised to the caller so main() can handle the error.
+    For that to work, when the error is raised, main needs to have it's own method to handle the error.
+    However, it becomes redundant if I do it that way.
+
+    I can just have main handle the exception directly without baking the try except block into the definition.
+    Then which method is better?: Handle in the function/method or main()
+    No idea. I don't know the edge cases, computational expenditure for each approach, PEP or much else.
+    I mainly rely on Ruff showing a warning for me to then read more about it.
+    #### For example:
+    #### [Ruff useless-try-except](https://docs.astral.sh/ruff/rules/useless-try-except/#useless-try-except-try203)
+    """
+    with open(file=path_lib, mode="r", encoding="utf-8") as file:
+        reader: csv.DictReader[str] = csv.DictReader(file)
+        clean_rows: list[dict[str, str | float]] = []
+        skipped_rows: list[str] = []
+
+        for index, row in enumerate(reader, start=1):
+            if None in row:
+                skipped_rows.append(f"Row {index}: extra column detected — skipped")
+                continue
+            try:
+                clean_row: dict[str, str | float] = {
+                    "name": row["name"],
+                    "category": row["category"],
+                    "amount": float(row["amount"]),
+                }
+                clean_rows.append(clean_row)
+                # print(f"writing row {row}")
+            except KeyError as e:
+                skipped_rows.append(f"Row {index}: KeyError — missing column {e}")
+                raise
+            except ValueError:
+                skipped_rows.append(
+                    f"Row {index}: ValueError — could not convert '{row['amount']}' to float"
+                )
+                raise
+        return clean_rows, skipped_rows
+
+        # if row["amount"]
+        # Take what is read and return to another function that creates a list of dicts or directly here with a list comprehension
+        # finally:
+        # print(result)
+
+
+# except FileNotFoundError as e:
+#     # print(f"An error occurred: {e}")
+#     raise
+# except TypeError as e:
+#     # print(f"An error occurred: {e}")
+#     raise
 
 
 def raw_rows_to_typed_rows(
@@ -151,25 +181,31 @@ def main() -> None:
     # endregion debug calls
     pathlib: str | Path = stringput_to_pathlib(stringput="messy_data.csv")
     result = path_lib_to_raw_rows(path_lib=pathlib)
-    if result is None:
-        return
-    clean_rows, skipped_rows = result
-    rows_parsed: int = len(clean_rows)
-    rows_skipped: int = len(skipped_rows)
-    rows_attempted: int = rows_parsed + rows_skipped
+    try:
+        clean_rows, skipped_rows = result
+    except FileNotFoundError as e:
+        print(f"An error occurred: {e}")
+    except TypeError as e:
+        print(f"An error occurred: {e}")
+    else:
+        rows_parsed: int = len(clean_rows)
+        rows_skipped: int = len(skipped_rows)
+        rows_attempted: int = rows_parsed + rows_skipped
 
-    print("=== CSV Report ===")
-    print(f"Rows attempted: {rows_attempted:>3}")
-    print(f"Rows parsed:    {rows_parsed:>3}")
-    print(f"Rows skipped:   {rows_skipped:>3}")
+        print("=== CSV Report ===")
+        print(f"Rows attempted: {rows_attempted:>3}")
+        print(f"Rows parsed:    {rows_parsed:>3}")
+        print(f"Rows skipped:   {rows_skipped:>3}")
 
-    print("\nSkipped rows:")
-    for msg in skipped_rows:
-        print(f"    {msg}")
+        print("\nSkipped rows:")
+        for msg in skipped_rows:
+            print(f"    {msg}")
 
-    print("\nClean data:")
-    for row in clean_rows:
-        print(f"    {row['name']:<5} | {row['category']:<10} | ${row['amount']:<5.2f}")
+        print("\nClean data:")
+        for row in clean_rows:
+            print(
+                f"    {row['name']:<5} | {row['category']:<10} | ${row['amount']:<5.2f}"
+            )
 
 
 if __name__ == "__main__":
