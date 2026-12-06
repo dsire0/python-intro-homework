@@ -5,7 +5,7 @@ authors = [
     { name = "thegingeroriginator", email = "79474136+dsire0@users.noreply.github.com" },
 ]
 requires-python = ">=3.14"
-dependencies = []
+dependencies = ["requests>=2.34.2"]
 
 [build-system]
 requires = ["uv_build>=0.11.32,<0.12.0"]
@@ -14,3 +14,10 @@ build-backend = "uv_build"
 [tool.uv.build-backend]
 module-name = "importables"
 module-root = ""
+
+[tool.ruff.format]
+docstring-code-format = true
+skip-magic-trailing-comma = true
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"

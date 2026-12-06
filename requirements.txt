@@ -1,0 +1,10 @@
+# I do not use pip alone; UV is preferred.
+# pip alone quickly and easily causes catastrophic failures unless flags are passed to restrict it's wanton destruction.
+# Try using ComfyUI and installing packages with pip; It's a tortuous experience.
+certifi==2026.11.20
+charset-normalizer==3.5.3
+idna==3.20
+pip==26.3
+-e file:///D:/WinDev/WinGitRepos/python-intro-homework
+requests==2.34.2
+urllib3==2.8.0

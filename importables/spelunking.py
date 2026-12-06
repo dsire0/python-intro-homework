@@ -1,4 +1,13 @@
-def int_miner(cavelist: list, spelunking: int, printit: bool = True) -> None | int:
+import csv
+import logging
+import os
+from logging import Logger
+from pathlib import Path
+
+logger: Logger = logging.getLogger(name=__name__)
+
+
+def int_miner(cavelist: list[int], spelunking: int, printit: bool = True) -> None | int:
     """Search through a list and return an int.
 
     Args:
@@ -80,7 +89,7 @@ def is_valid_int(ghosttext: str = "Enter an integer: ") -> int:
     while True:
         intput: str = input(f"{ghosttext}")
         try:
-            num = int(intput)
+            num: int = int(intput)
             return num
         except ValueError:
             print(f"{intput} is not an integer. Try again.")
@@ -90,7 +99,7 @@ def is_valid_int(ghosttext: str = "Enter an integer: ") -> int:
 def bubbler(bubbles: list[int]) -> list[int]:
     swapplepop: bool = True
     while swapplepop:
-        swapplepop: bool = False
+        swapplepop = False
         for i in range(len(bubbles) - 1):
             left: int = bubbles[i]
             right: int = bubbles[i + 1]
@@ -118,7 +127,7 @@ def findmin(numbers: list[int]) -> bool:
         print(
             f"trialva1lue < currentvalue : {trialvalue} < {currentvalue} : {trialvalue < currentvalue}"
         )
-        currentvalue = trialvalue if trialvalue < currentvalue else currentvalue
+        currentvalue = trialvalue if trialvalue < currentvalue else currentvalue  # noqa
 
     print(f"The minimum value is {currentvalue}")
     return True
@@ -132,7 +141,7 @@ def findmax(numbers: list[int]) -> bool:
         print(
             f"trialva1lue > currentvalue : {trialvalue} > {currentvalue} : {trialvalue > currentvalue}"
         )
-        currentvalue = trialvalue if trialvalue > currentvalue else currentvalue
+        currentvalue = trialvalue if trialvalue > currentvalue else currentvalue  # noqa
 
     print(f"The maximum value is {currentvalue}")
     return True
@@ -146,7 +155,7 @@ def returnmin(numbers: list[int]) -> int:
         # print(
         #     f"trialva1lue < currentvalue : {trialvalue} < {currentvalue} : {trialvalue < currentvalue}"
         # )
-        currentvalue = trialvalue if trialvalue < currentvalue else currentvalue
+        currentvalue = trialvalue if trialvalue < currentvalue else currentvalue  # noqa
 
     # print(f"The minimum value is {currentvalue}")
     return currentvalue
@@ -160,7 +169,87 @@ def returnmax(numbers: list[int]) -> int:
         # print(
         #     f"trialva1lue > currentvalue : {trialvalue} > {currentvalue} : {trialvalue > currentvalue}"
         # )
-        currentvalue = trialvalue if trialvalue > currentvalue else currentvalue
+        currentvalue = trialvalue if trialvalue > currentvalue else currentvalue  # noqa
 
     # print(f"The maximum value is {currentvalue}")
     return currentvalue
+
+
+def generate_local_paths():
+    print(os.getcwd())
+    print(Path.cwd())
+    print(Path.resolve(Path.cwd()))
+
+
+# region list_of_dict (lod)
+
+
+# 'raw_rows' to converted 'typed_rows'
+# Convert the amount field to float for each row.
+# Creates a copy of raw_rows as typed_rows and returns typed_rows
+def lod_change_type(
+    target_column: str, raw_rows: list[dict[str, str | float]], set_type: type
+) -> list[dict[str, str | float]]:
+    typed_rows: list[dict[str, str | float]] = raw_rows.copy()
+    for row in typed_rows:
+        row[target_column] = set_type(row[target_column])
+
+    # return the shallow copy
+    return typed_rows  # pass this to food_filter
+
+
+# 'raw_rows' to converted 'typed_rows'
+# Convert the amount field to float for each row.
+# Destructive - modified raw_rows in place
+def lod_change_type_alt(
+    target_column: str, raw_rows: list[dict[str, str | float]], set_type: type
+) -> list[dict[str, str | float]]:
+    for row in raw_rows:
+        row[target_column] = set_type(row[target_column])
+    return raw_rows
+
+
+# 'typed_rows' to 'filtered_rows'
+# Filter the list to only rows where category is "Food".
+def food_filter(
+    typed_rows: list[dict[str, str | float]], target_category: str = "Food"
+) -> list[dict[str, str | float]]:
+    # typed_rows is looped through, assigning the dict obj to row
+    # from row lookup key "category" and pull value into memory then compare against target_category.
+    # row: dict[str, str | float] - row being a dictionary.
+    return [row for row in typed_rows if str(row["category"]) == target_category]
+
+
+def open_file_mit_dictreader(path: str) -> list[dict[str, str | float]]:
+    # Coding languages are so odd; Static statements represent active states.
+    # Opens 'path' with a read only permission as an iterable 'obj'
+    with open(file=path, mode="r", newline="", encoding="utf-8") as libre:
+        expenses_list: list[dict[str, str | float]] = list(csv.DictReader(libre))
+        return expenses_list
+
+
+# endregion list_of_dict (lod)
+
+
+def stringput_to_pathlib(stringput: str) -> Path:
+    pathlib: Path = Path() / "week-8" / "data" / stringput
+    logger.debug(msg=f"Generated pathlib: {pathlib}")
+    logger.debug(msg=f"Path exists:       {pathlib.exists()}")
+    logger.debug(msg=f"Is dir:            {pathlib.is_dir()}")
+    logger.debug(msg=f"Is file:           {pathlib.is_file()}")
+    return pathlib
+
+
+def stringput_to_path(stringput: str) -> str:
+    """Generate a valid path to an object via 'import os'
+
+    Args:
+        filename (str): filename + extension.
+        E.x. 'messy_data.csv' is good. 'messy_data' is bad
+
+    Returns:
+        str: an untested var path: str
+    """
+    path: str = os.path.join(".", "week-8", "data", stringput)
+    logger.debug(msg=f"Generated path: {path}.")
+    return path
