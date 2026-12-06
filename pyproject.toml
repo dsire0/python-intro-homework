@@ -14,3 +14,10 @@ build-backend = "uv_build"
 [tool.uv.build-backend]
 module-name = "importables"
 module-root = ""
+
+[tool.ruff.format]
+docstring-code-format = true
+skip-magic-trailing-comma = true
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
