@@ -131,12 +131,10 @@ def path_lib_to_raw_rows(
                 # print(f"writing row {row}")
             except KeyError as e:
                 skipped_rows.append(f"Row {index}: KeyError — missing column {e}")
-                raise
             except ValueError:
                 skipped_rows.append(
                     f"Row {index}: ValueError — could not convert '{row['amount']}' to float"
                 )
-                raise
         return clean_rows, skipped_rows
 
         # if row["amount"]
@@ -180,8 +178,10 @@ def main() -> None:
     # sp.lod_change_type()
     # endregion debug calls
     pathlib: str | Path = stringput_to_pathlib(stringput="messy_data.csv")
-    result = path_lib_to_raw_rows(path_lib=pathlib)
     try:
+        result: tuple[list[dict[str, str | float]], list[str]] = path_lib_to_raw_rows(
+            path_lib=pathlib
+        )
         clean_rows, skipped_rows = result
     except FileNotFoundError as e:
         print(f"An error occurred: {e}")
