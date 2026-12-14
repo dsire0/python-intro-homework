@@ -27,4 +27,4 @@ else:
     print(f"Status code: {response.status_code}")
     data: Agify = Agify.model_validate(obj=response.json())
 
-    print(f"Response:    {data.age} ")
+    print(f"Response:    {data} ")
