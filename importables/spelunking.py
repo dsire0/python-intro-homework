@@ -12,6 +12,7 @@ import requests
 logger: Logger = logging.getLogger(name=__name__)
 
 
+# region pre-finals
 def int_miner(cavelist: list[int], spelunking: int, printit: bool = True) -> None | int:
     """Search through a list and return an int.
 
@@ -308,3 +309,4 @@ def api_rc() -> str:
 
 
 # endregion API
+# endregion pre-finals
