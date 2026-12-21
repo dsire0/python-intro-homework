@@ -26,7 +26,7 @@ skip-magic-trailing-comma = true
 convention = "google"
 
 [tool.basedpyright]
-reportOptionalMemberAccess = "none"
+reportOptionalMemberAccess = "warning"
 reportAny = "none"
 reportExplicitAny = "none"
 reportUnknownMemberType = "none"
