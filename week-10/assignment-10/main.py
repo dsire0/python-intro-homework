@@ -44,7 +44,10 @@ The demo key always returns one sample country (Canada) with every field, wrappe
 # endregion rant
 # region assignment
 import sys
+from pathlib import Path
 from typing import Any, TypedDict
+
+import matplotlib.pyplot as plt
 
 from importables.spelunking import api_rc, is_valid_int, try_get
 
@@ -86,8 +89,14 @@ def main():
             elif choice == 2:
                 filter_by_region(countries)
             elif choice == 3:
-                top_ten(countries)
+                _ = top_ten(countries)
             elif choice == 4:
+                result = top_ten(countries=countries, plot=True)
+                if result is not None:
+                    top, key = result
+                    saved = plot_top_ten(top=top, key=key)  # pyright: ignore[reportArgumentType]
+                    print(f"Chart saved to {saved}")
+            elif choice == 5:
                 print("Goodbye!")
                 break
     except KeyboardInterrupt:
@@ -146,17 +155,14 @@ def format_country(c: CountrySummary) -> str:
     )
 
 
-# endregion part-1
-# region part-2
-
-
 def menu() -> int:
     print(
-        "\n=== Country Explorer ===\n"
-        "1. Search by name\n"
-        "2. Filter by region\n"
-        "3. Top 10 by population or area\n"
-        "4. Quit"
+        "\n=== Country Explorer ===\n",
+        "1. Search by name\n",
+        "2. Filter by region\n",
+        "3. Top 10 by population or area\n",
+        "4. Charted\n",
+        "5. Quit",
     )
     while True:
         choice: int = is_valid_int(ghosttext="Choose an option (1-4): ")
@@ -191,7 +197,9 @@ def filter_by_region(countries: list[CountrySummary]) -> None:
         print(format_country(c))
 
 
-def top_ten(countries: list[CountrySummary]) -> None:
+def top_ten(
+    countries: list[CountrySummary], plot: bool = False
+) -> list[CountrySummary] | None:
     choice: str = input("Sort by (population / area): ").strip().lower()
     if choice == "population":
         key = "population"
@@ -204,13 +212,42 @@ def top_ten(countries: list[CountrySummary]) -> None:
     top: list[CountrySummary] = sorted(countries, key=lambda c: c[key], reverse=True)[
         :10
     ]
+
     """ top: list[CountrySummary] = sorted(countries, key=lambda 
     for c in countries
         top c[population],
     reverse=True)[:10] """
     # Have to think backwards.
-    for index, value in enumerate(top, start=1):
-        print(f"{index}. {format_country(value)}")
+    if plot:
+        return (top, key)  # pyright: ignore[reportReturnType]
+    else:
+        for index, value in enumerate(top, start=1):
+            print(f"{index}. {format_country(c=value)}")
+
+
+# endregion part-1
+
+
+# region part-2
+def plot_top_ten(top: list[CountrySummary], key: str) -> Path:
+    output_path = Path(__file__).parent / f"top_10_{key}.png"
+    label = "Population" if key == "population" else "Area (km²)"
+
+    names = [c["name"] for c in top]
+    values = [c[key] for c in top]
+
+    plt.figure(figsize=(10, 6))
+    plt.barh(y=names, width=values)
+    plt.xlabel(label)
+    plt.ylabel("Country")
+    plt.title(f"Top 10 Countries by {label}")
+    plt.ticklabel_format(style="plain", axis="x")
+    plt.gca().invert_yaxis()
+    plt.tight_layout()
+    plt.savefig(fname=output_path, bbox_inches="tight")
+    plt.show()
+    plt.close()
+    return output_path
 
 
 # endregion part-2
