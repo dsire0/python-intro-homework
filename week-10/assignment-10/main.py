@@ -46,7 +46,7 @@ The demo key always returns one sample country (Canada) with every field, wrappe
 import sys
 from typing import Any, TypedDict
 
-from importables.spelunking import api_rc, try_get
+from importables.spelunking import api_rc, is_valid_int, try_get
 
 BASE_URL = "https://api.restcountries.com/countries/v5"
 FIELDS = "names.common,capitals,region,population,area"
@@ -54,6 +54,7 @@ LIMIT: int = 100
 """Max return amount per api request on the free plan"""
 
 
+# region part-1
 class CountrySummary(TypedDict):
     name: str
     capital: str
@@ -69,12 +70,28 @@ class QueryParams(TypedDict):
 
 
 def main():
-    api_key: str = api_rc()
-    raw = fetch_countries(api_key=api_key)
-    countries = parse_countries(raw)
+    api_key: str = api_rc()  # test for api key in env variable
+    raw: list[dict[str, Any]] = fetch_countries(
+        api_key=api_key
+    )  # try_get countries return list of dicts
+    countries: list[CountrySummary] = parse_countries(raw_countries=raw)  # Process
     print(f"Loaded {len(countries)} countries.")
     if countries:
         print(countries[0])
+    try:
+        while True:
+            choice = menu()
+            if choice == 1:
+                search_by_name(countries)
+            elif choice == 2:
+                filter_by_region(countries)
+            elif choice == 3:
+                top_ten(countries)
+            elif choice == 4:
+                print("Goodbye!")
+                break
+    except KeyboardInterrupt:
+        print("\nGoodbye!")
 
 
 def fetch_countries(
@@ -106,22 +123,97 @@ def fetch_countries(
 
 
 def parse_countries(raw_countries: list[dict[str, Any]]) -> list[CountrySummary]:
-    parsed: list[CountrySummary] = []
-
+    summary: list[CountrySummary] = []
     for raw in raw_countries:
         capitals = raw.get("capitals") or []
-        summary: CountrySummary = {
-            "name": (raw.get("names") or {}).get("common", "Unknown"),
-            "capital": capitals[0].get("name", "N/A") if capitals else "N/A",
-            "region": raw.get("region", "Unknown"),
-            "population": raw.get("population", 0),
-            "area_k2": (raw.get("area") or {}).get("kilometers", 0),
-        }
-        parsed.append(summary)
+        summary.append(
+            CountrySummary(
+                name=(raw.get("names") or {}).get("common", "Unknown"),
+                capital=capitals[0].get("name", "N/A") if capitals else "N/A",
+                region=raw.get("region", "Unknown"),
+                population=raw.get("population", 0),
+                area_k2=(raw.get("area") or {}).get("kilometers", 0),
+            )
+        )
 
-    return parsed
+    return summary
 
 
+def format_country(c: CountrySummary) -> str:
+    return (
+        f"{c['name']} | Capital: {c['capital']} | Region: {c['region']} "
+        f"| Pop: {c['population']:,} | Area: {c['area_k2']:,.0f} km^2"
+    )
+
+
+# endregion part-1
+# region part-2
+
+
+def menu() -> int:
+    print(
+        "\n=== Country Explorer ===\n"
+        "1. Search by name\n"
+        "2. Filter by region\n"
+        "3. Top 10 by population or area\n"
+        "4. Quit"
+    )
+    while True:
+        choice: int = is_valid_int(ghosttext="Choose an option (1-4): ")
+        if 1 <= choice <= 4:
+            return choice
+        print("Please enter a number from 1 to 4.")
+
+
+def search_by_name(countries: list[CountrySummary]) -> None:
+    query: str = input("Enter country name: ").strip().lower()
+    if not query:
+        print("Search term cannot be empty.")
+        return
+    matches: list[CountrySummary] = [c for c in countries if query in c["name"].lower()]
+    if not matches:
+        print(f"No countries found matching '{query}'.")
+        return
+    for c in matches:
+        print(format_country(c))
+
+
+def filter_by_region(countries: list[CountrySummary]) -> None:
+    region: str = input("Enter region (e.g. Europe): ").strip().lower()
+    matches: list[CountrySummary] = [
+        c for c in countries if c["region"].lower() == region
+    ]
+    matches.sort(key=lambda c: c["population"], reverse=True)
+    if not matches:
+        print(f"No countries found in '{region}'.")
+        return
+    for c in matches:
+        print(format_country(c))
+
+
+def top_ten(countries: list[CountrySummary]) -> None:
+    choice: str = input("Sort by (population / area): ").strip().lower()
+    if choice == "population":
+        key = "population"
+    elif choice == "area":
+        key = "area_k2"
+    else:
+        print("Please enter 'population' or 'area'.")
+        return
+
+    top: list[CountrySummary] = sorted(countries, key=lambda c: c[key], reverse=True)[
+        :10
+    ]
+    """ top: list[CountrySummary] = sorted(countries, key=lambda 
+    for c in countries
+        top c[population],
+    reverse=True)[:10] """
+    # Have to think backwards.
+    for index, value in enumerate(top, start=1):
+        print(f"{index}. {format_country(value)}")
+
+
+# endregion part-2
 # endregion assignment
 
 if __name__ == "__main__":
