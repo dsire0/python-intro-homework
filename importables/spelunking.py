@@ -12,6 +12,7 @@ import requests
 logger: Logger = logging.getLogger(name=__name__)
 
 
+# region pre-finals
 def int_miner(cavelist: list[int], spelunking: int, printit: bool = True) -> None | int:
     """Search through a list and return an int.
 
@@ -267,6 +268,7 @@ def try_get(
     url: str | bytes,
     params: Mapping[str, Any] | None = None,
     headers: dict[str, str] | None = None,
+    timeout: float = 10.0,
 ) -> requests.Response | None:
     """wraps resquests.get() inside try_except and returns the response unmodified
 
@@ -283,7 +285,9 @@ def try_get(
             requests.Response: returns the output of get() without modification
     """
     try:
-        response = requests.get(url=url, params=params, headers=headers)
+        response = requests.get(
+            url=url, params=params, headers=headers, timeout=timeout
+        )
         response.raise_for_status()
         return response
     except requests.exceptions.RequestException as e:
@@ -296,7 +300,9 @@ def try_get(
 
 # region API
 def api_rc() -> str:
-    """Attempts to pull the environment RESTCOUNTRIES_API_KEY and fails hard if not found"""
+    """Attempts to pull the environment RESTCOUNTRIES_API_KEY and fails hard if not found.
+    hardcoded os.environ.get("RESTCOUNTRIES_API_KEY"), no params to pass
+    returns 'API_KEY' if found"""
     API_KEY = os.environ.get("RESTCOUNTRIES_API_KEY")
 
     if not API_KEY:
@@ -308,3 +314,4 @@ def api_rc() -> str:
 
 
 # endregion API
+# endregion pre-finals

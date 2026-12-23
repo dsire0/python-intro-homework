@@ -6,6 +6,7 @@ authors = [
 ]
 requires-python = ">=3.14"
 dependencies = [
+    "matplotlib>=3.11.2",
     "pydantic>=2.14.4",
     "requests>=2.34.2",
 ]
@@ -26,7 +27,7 @@ skip-magic-trailing-comma = true
 convention = "google"
 
 [tool.basedpyright]
-reportOptionalMemberAccess = "none"
+reportOptionalMemberAccess = "warning"
 reportAny = "none"
 reportExplicitAny = "none"
 reportUnknownMemberType = "none"
